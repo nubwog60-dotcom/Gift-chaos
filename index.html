@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10182b"><link rel="manifest" href="manifest.webmanifest">
+<title>GIFT CHAOS</title>
+<style>
+:root{--bg:#10182b;--panel:#19243c;--panel2:#243452;--cyan:#55e6df;--pink:#ff65a8;--gold:#ffd166;--muted:#9fb0ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#293c61,#10182b 55%);color:#f7f9ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #ffffff18;position:sticky;top:0;background:#10182beF;z-index:2}
+.logo{font-weight:1000;letter-spacing:1.5px;font-size:20px}.logo span{color:var(--cyan)}.pill{font-size:11px;padding:5px 9px;border-radius:99px;background:#163d42;color:#75fff1;font-weight:800}
+main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:14px}.hero{display:flex;justify-content:space-between;align-items:center;gap:12px}.hero h1{margin:0;font-size:clamp(22px,5vw,34px)}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat,.panel{background:linear-gradient(145deg,#202e49,#172239);border:1px solid #ffffff14;border-radius:17px;padding:12px}.stat b{font-size:22px;display:block}.stat small{color:var(--muted)}
+.arena-wrap{background:#141f34;border:1px solid #ffffff20;border-radius:20px;padding:10px;box-shadow:0 18px 50px #0005}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:13px;background:#7ed6d0}
+.arena-head{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 10px;font-size:12px;color:var(--muted)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel h3{margin:0 0 10px;font-size:15px}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 12px;background:var(--cyan);color:#10202c;font-weight:900;cursor:pointer}button.secondary{background:#314462;color:#fff}button.pink{background:var(--pink);color:#291326}button.gold{background:var(--gold);color:#34250a}button:active{transform:scale(.98)}
+.row{display:flex;gap:7px;flex-wrap:wrap}.row button{flex:1;min-width:90px;font-size:12px}
+input{width:100%;padding:11px;border:1px solid #ffffff20;border-radius:11px;background:#101a2c;color:#fff;outline:none;margin:4px 0 8px}
+.players{display:grid;gap:7px;max-height:240px;overflow:auto}.player{display:flex;align-items:center;justify-content:space-between;background:#101a2c;padding:8px 10px;border-radius:10px;font-size:13px}.player span:first-child{display:flex;align-items:center;gap:8px}.avatar{font-size:20px}
+.feed{height:125px;overflow:auto;color:#dce8fa;font-size:12px;line-height:1.7}.feed div{border-bottom:1px solid #ffffff0d;padding:3px 0}.muted{color:var(--muted)}footer{text-align:center;color:#8192ae;font-size:11px;padding:8px 10px 25px}
+@media(max-width:650px){.controls{grid-template-columns:1fr}.hero{align-items:flex-start}.stats .stat{padding:9px}.stat b{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="logo">GIFT <span>CHAOS</span></div><div class="pill">● DEMO MODE</div></header>
+<main>
+ <div class="hero"><div><h1>Arena Kekacauan</h1><div class="sub">Masuk arena, kirim gift simulasi, dan lihat karakter beraksi!</div></div><button id="startBtn">▶ Mulai ronde</button></div>
+ <div class="stats">
+  <div class="stat"><b id="playerCount">0</b><small>Pemain</small></div>
+  <div class="stat"><b id="time">03:00</b><small>Waktu ronde</small></div>
+  <div class="stat"><b id="finishCount">0</b><small>Finish</small></div>
+ </div>
+ <section class="arena-wrap"><div class="arena-head"><span>🏁 ARENA 01 · RINTANGAN LIAR</span><span id="status">MENUNGGU PEMAIN</span></div><canvas id="game" width="960" height="600"></canvas></section>
+ <div class="controls">
+  <section class="panel">
+   <h3>👤 Gabung sebagai pemain</h3>
+   <input id="username" maxlength="18" placeholder="Masukkan nama pemain" value="Penonton Baru">
+   <div class="row"><button id="joinBtn">+ Gabung arena</button><button class="secondary" id="randomBtn">Nama acak</button></div>
+   <h3 style="margin-top:17px">🎁 Gift simulasi</h3>
+   <div class="row">
+    <button class="pink" data-gift="Rose">🌹 Rose</button>
+    <button class="gold" data-gift="Turbo">⚡ Turbo</button>
+    <button class="secondary" data-gift="Shield">🛡️ Shield</button>
+    <button class="secondary" data-gift="Meteor">☄️ Meteor</button>
+   </div>
+   <p class="muted" style="font-size:11px;margin-bottom:0">Gift demo hanya untuk menguji efek. Belum terhubung ke gift TikTok LIVE.</p>
+  </section>
+  <section class="panel">
+   <h3>🏆 Papan peringkat</h3><div id="leaderboard" class="players"><div class="muted">Belum ada pemain.</div></div>
+  </section>
+ </div>
+ <section class="panel"><h3>📣 Aktivitas arena</h3><div id="feed" class="feed">Selamat datang di GIFT CHAOS! Tambahkan pemain untuk memulai.</div></section>
+</main>
+<footer>GIFT CHAOS MVP · Demo lokal · Koneksi TikTok LIVE belum diaktifkan</footer>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let players=[],running=false,seconds=180,last=0,obstacles=[],particles=[],finish=0;
+const colors=['#ff6b9d','#ffd166','#55e6df','#a78bfa','#8ee07b','#ff986b','#79aaff'];
+const faces=['🐸','🐻','🐼','🐱','🐵','🦊','🐰','🐲','🐤','🐙'];
+const names=['Bambang','Sakura','SiKancil','Mochi','Ninja','Komet','Boba','Jagoan'];
+function log(s){const d=document.createElement('div');d.textContent=s;$('feed').prepend(d)}
+function addPlayer(name){name=(name||'Pemain').trim().replace(/^@/,'').slice(0,18);if(!name)return;
+ if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())){log('@'+name+' sudah ada di arena.');return}
+ const p={name,face:faces[Math.floor(Math.random()*faces.length)],color:colors[Math.floor(Math.random()*colors.length)],x:100+Math.random()*100,y:370+Math.random()*90,progress:0,speed:0.22+Math.random()*.18,score:0,shield:0,finished:false,boost:0};
+ players.push(p);log('🎮 @'+name+' bergabung ke arena!');renderLists()}
+function renderLists(){
+ $('playerCount').textContent=players.length;$('finishCount').textContent=finish;
+ $('leaderboard').innerHTML='';
+ [...players].sort((a,b)=>b.score-a.score||b.progress-a.progress).slice(0,12).forEach((p,i)=>{
+  const d=document.createElement('div');d.className='player';d.innerHTML='<span><b>'+(i+1)+'.</b> <span class="avatar">'+p.face+'</span> '+escapeHtml(p.name)+'</span><b>'+p.score+' pts</b>';$('leaderboard').append(d)
+ });
+ if(!players.length)$('leaderboard').innerHTML='<div class="muted">Belum ada pemain.</div>';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function gift(type){if(!players.length){log('Tambahkan pemain dahulu sebelum mengirim gift.');return}
+ const p=players[Math.floor(Math.random()*players.length)];
+ if(type==='Rose'){p.progress+=7;p.score+=5;burst(p.x,p.y,'🌹');log('🌹 Rose untuk @'+p.name+' — maju sedikit!')}
+ if(type==='Turbo'){p.boost=5;p.score+=15;burst(p.x,p.y,'⚡');log('⚡ TURBO! @'+p.name+' melesat!')}
+ if(type==='Shield'){p.shield=8;p.score+=10;burst(p.x,p.y,'🛡️');log('🛡️ @'+p.name+' mendapat perisai!')}
+ if(type==='Meteor'){obstacles.push({x:350+Math.random()*430,y:100,r:32,vy:5});log('☄️ METEOR CHAOS! Awas arena!')}
+ renderLists()}
+function burst(x,y,t){particles.push({x,y,text:t,life:60})}
+function start(){if(!players.length){addPlayer('PemainDemo1');addPlayer('PemainDemo2');addPlayer('PemainDemo3')}
+ running=true;seconds=180;finish=0;players.forEach(p=>{p.progress=0;p.score=0;p.finished=false;p.x=95;p.y=365+Math.random()*120});obstacles=[];$('status').textContent='RONDE BERLANGSUNG';$('startBtn').textContent='↻ Mulai ulang';log('🚦 RONDE DIMULAI! Semoga beruntung!');renderLists()}
+function draw(){
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8be2d5');g.addColorStop(1,'#4a9b9d');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // clouds
+ for(let i=0;i<5;i++){ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse((i*230+80)%w,65+(i%2)*25,55,17,0,0,7);ctx.fill()}
+ // track
+ ctx.fillStyle='#d9e7ed';ctx.beginPath();ctx.moveTo(40,250);ctx.lineTo(920,210);ctx.lineTo(920,520);ctx.lineTo(40,560);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#b1c6d4';ctx.lineWidth=5;ctx.stroke();
+ for(let i=0;i<9;i++){ctx.fillStyle=i%2?'#f4a6a6':'#fff';ctx.fillRect(845+i*8,220,8,285)}
+ // lane marks
+ ctx.strokeStyle='#a4bac7';ctx.setLineDash([16,18]);ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(60,290+i*62);ctx.lineTo(830,260+i*62);ctx.stroke()}ctx.setLineDash([]);
+ // obstacles
+ obstacles.forEach(o=>{ctx.fillStyle='#ff5d73';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='28px sans-serif';ctx.fillText('☄️',o.x-17,o.y+10)});
+ // decorations
+ ctx.fillStyle='#276b5e';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(30+i*130,570,25,0,7);ctx.fill()}
+ // characters
+ players.forEach(p=>{const x=80+p.progress*7.1;const y=p.y-(p.progress*.12);p.x=x;p.y=y;
+  ctx.fillStyle='#17304b33';ctx.beginPath();ctx.ellipse(x,y+18,23,9,0,0,7);ctx.fill();
+  ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.font='23px sans-serif';ctx.textAlign='center';ctx.fillText(p.face,x,y+8);
+  ctx.font='bold 13px system-ui';ctx.fillStyle='#163047';ctx.fillText(p.name.slice(0,13),x,y-29);
+  if(p.shield>0){ctx.strokeStyle='#55e6df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,27,0,7);ctx.stroke()}
+ });
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/60);ctx.font='28px sans-serif';ctx.fillText(p.text,p.x,p.y-=1);p.life--;ctx.globalAlpha=1});particles=particles.filter(p=>p.life>0);
+ ctx.textAlign='left';ctx.fillStyle='#15384a';ctx.font='bold 17px system-ui';ctx.fillText('START',55,235);ctx.fillText('FINISH 🏁',820,190);
+ requestAnimationFrame(draw)
+}
+function tick(t){if(running&&t-last>1000){last=t;seconds--;players.forEach(p=>{if(!p.finished){p.progress+=p.speed+(p.boost>0?.8:0);if(p.boost>0)p.boost--;if(p.shield>0)p.shield--;if(p.progress>=100){p.finished=true;p.score+=100;finish++;log('🏁 @'+p.name+' mencapai finish!')}}});$('time').textContent='0'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');renderLists();
+ if(seconds<=0||players.every(p=>p.finished)){running=false;$('status').textContent='RONDE SELESAI';log('🏆 Ronde selesai! Selamat kepada para pemenang.')}
+ }requestAnimationFrame(tick)}
+$('joinBtn').onclick=()=>{addPlayer($('username').value);$('username').value=''};
+$('randomBtn').onclick=()=>{$('username').value=names[Math.floor(Math.random()*names.length)]+Math.floor(Math.random()*99)};
+$('startBtn').onclick=start;document.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>gift(b.dataset.gift));
+for(let i=0;i<8;i++)addPlayer(names[i]+(i+1));
+draw();requestAnimationFrame(tick);
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
